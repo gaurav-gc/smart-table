@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest manifest-version="0.1" xmlns="http://www.tableau.com/xml/extension_manifest">
+  <dashboard-extension id="com.qsight.smarttable" extension-version="1.0.0">
+    <default-locale>en_US</default-locale>
+    <name resource-id="name"/>
+    <description>Flexible table for dashboards: full column headers, drag to reorder and resize, show/hide/rename columns, sorting, column filters, totals, copy and CSV export.</description>
+    <author name="QSight Analytics" email="analytics@example.com" organization="Guidepoint QSight" website="https://www.example.com"/>
+    <min-api-version>1.4</min-api-version>
+    <source-location>
+      <url>http://localhost:8765/index.html</url>
+    </source-location>
+    <icon>iVBORw0KGgoAAAANSUhEUgAAAEYAAABGCAYAAABxLuKEAAABRklEQVR4Xu2cuxHCQAwFMUMh7oWIwL04owYy90JARC/uxIxhPJw/OvQi4LSbkWD0WOnQYKiGYdjBmj2hbEMwBgePMXV7Larf+q6pPtVd5WZMaYEsyQVktlLpoYzkatwMJkIoE1atq2AihZILh1PJc1xHtMWyBmM8xsAbjMEYDddKkNJ3jXaFH6Jur+5XQyvRShoYgzEaGIMxGhiDMRoYgzEa8kqgfKz+Z2glWkkDYwzkGXM7H7XoE06X+/PRt55jur4HjGHGaGAMxmhgDMZoYIzB7MahyN9dj6Q3EmEMM0aDlQBjNJgxGKOBMRijgTEYo8FKkMBK4IAZY8BKYIAxBKOBMRijgTEYo4ExBqwErAQas1by/IK9VJa1M2MMVsFEtGar5k1jIoVj1Wq2UoRwcjVm/w1korQv+z1vuiuYiHAqeU8lePEAyspswGQkbDIAAAAASUVORK5CYII=</icon>
+    <context-menu>
+      <configure-context-menu-item/>
+    </context-menu>
+  </dashboard-extension>
+  <resources>
+    <resource id="name">
+      <text locale="en_US">Smart Table</text>
+    </resource>
+  </resources>
+</manifest>

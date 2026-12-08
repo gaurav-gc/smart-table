@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Table</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="lib/tableau.extensions.1.latest.min.js"></script>
+  <script>
+    // Demo mode: open index.html?demo in a normal browser to try the table with sample data.
+    if (/[?&]demo\b/.test(location.search)) {
+      document.write('<script src="demo/mock-tableau.js"><\/script>');
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div class="toolbar" id="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 16 16" class="ico"><path d="M11 6.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Zm-.9 4.3a5.5 5.5 0 1 1 .7-.7l3.5 3.5-.7.7-3.5-3.5Z"/></svg>
+        <input id="search" type="search" placeholder="Search all columns…" autocomplete="off">
+      </div>
+      <button class="btn" id="btnColumns" title="Show, hide, rename and reorder columns">
+        <svg viewBox="0 0 16 16" class="ico"><path d="M1 2h4v12H1V2Zm5 0h4v12H6V2Zm5 0h4v12h-4V2Z" opacity=".85"/></svg>
+        Columns <span class="badge" id="colCount"></span>
+      </button>
+      <div class="chips" id="chips"></div>
+      <div class="spacer"></div>
+      <button class="btn icon-only" id="btnDensity" title="Toggle compact rows">
+        <svg viewBox="0 0 16 16" class="ico"><path d="M2 3h12v1H2zm0 3h12v1H2zm0 3h12v1H2zm0 3h12v1H2z"/></svg>
+      </button>
+      <button class="btn" id="btnCopy" title="Copy the table as shown (paste straight into Excel)">Copy</button>
+      <button class="btn" id="btnExport" title="Download the table as shown as a CSV file">Export CSV</button>
+      <button class="btn" id="btnReset" title="Return to the dashboard's default layout">Reset</button>
+      <button class="btn icon-only" id="btnSettings" title="Extension settings (authors)">
+        <svg viewBox="0 0 16 16" class="ico"><path d="M9.4 1l.3 1.8 1.2.5 1.5-1 1.3 1.3-1 1.5.5 1.2 1.8.3v1.8l-1.8.3-.5 1.2 1 1.5-1.3 1.3-1.5-1-1.2.5-.3 1.8H7.6l-.3-1.8-1.2-.5-1.5 1-1.3-1.3 1-1.5-.5-1.2L2 9.4V7.6l1.8-.3.5-1.2-1-1.5 1.3-1.3 1.5 1 1.2-.5L7.6 1h1.8ZM8.5 6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>
+      </button>
+    </div>
+
+    <div class="table-wrap" id="tableWrap">
+      <div class="message" id="message">Loading…</div>
+      <table id="grid" class="grid" hidden>
+        <colgroup id="colgroup"></colgroup>
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+        <tfoot id="tfoot"></tfoot>
+      </table>
+    </div>
+
+    <div class="footer" id="footer">
+      <span id="rowInfo"></span>
+      <div class="spacer"></div>
+      <label class="pager-size">Rows per page
+        <select id="pageSize">
+          <option value="50">50</option>
+          <option value="100">100</option>
+          <option value="250">250</option>
+          <option value="500">500</option>
+          <option value="0">All</option>
+        </select>
+      </label>
+      <div class="pager">
+        <button class="btn sm" id="pgFirst" title="First page">«</button>
+        <button class="btn sm" id="pgPrev" title="Previous page">‹</button>
+        <span id="pgInfo"></span>
+        <button class="btn sm" id="pgNext" title="Next page">›</button>
+        <button class="btn sm" id="pgLast" title="Last page">»</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Column chooser drawer -->
+  <aside class="drawer" id="colDrawer" hidden>
+    <div class="drawer-head">
+      <strong>Columns</strong>
+      <button class="btn icon-only close" data-close="colDrawer" title="Close">✕</button>
+    </div>
+    <p class="hint">Tick to show. Drag ⋮⋮ to reorder. Click a name to rename it.</p>
+    <input type="search" id="colSearch" class="input" placeholder="Find a column…">
+    <div class="drawer-actions">
+      <button class="link" id="colShowAll">Show all</button>
+      <button class="link" id="colHideAll">Hide all</button>
+      <button class="link" id="colAutofit">Auto-fit widths</button>
+    </div>
+    <ul class="col-list" id="colList"></ul>
+  </aside>
+
+  <!-- Settings drawer (authoring) -->
+  <aside class="drawer" id="setDrawer" hidden>
+    <div class="drawer-head">
+      <strong>Smart Table settings</strong>
+      <button class="btn icon-only close" data-close="setDrawer" title="Close">✕</button>
+    </div>
+    <label class="field">Source sheet
+      <select id="setSheet" class="input"></select>
+      <span class="hint">The sheet must be on this dashboard. You can make it tiny or put it in a hidden container.</span>
+    </label>
+    <label class="check"><input type="checkbox" id="setPivot"> Turn Measure Names / Measure Values into separate columns</label>
+    <label class="check"><input type="checkbox" id="setMerge"> Hide repeated values in frozen columns</label>
+    <label class="check"><input type="checkbox" id="setRowSelect"> Clicking a row selects it on the source sheet (drives dashboard actions)</label>
+    <label class="check"><input type="checkbox" id="setViewer"> Let viewers customize their own layout</label>
+    <label class="field">Freeze the first
+      <select id="setFrozen" class="input">
+        <option value="0">0 columns</option><option value="1">1 column</option><option value="2">2 columns</option>
+        <option value="3">3 columns</option><option value="4">4 columns</option>
+      </select>
+    </label>
+    <p class="hint">While you're editing the dashboard, column order, widths, names, sorting and filters are saved into the workbook as the default view for everyone.</p>
+    <div class="save-state" id="saveState"></div>
+  </aside>
+
+  <div class="popover" id="popover" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
